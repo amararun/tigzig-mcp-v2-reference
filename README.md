@@ -97,4 +97,10 @@ Open an issue. Or email amar@harolikar.com. Or just fork and adapt.
 
 ## License
 
-MIT. Use it.
+MIT License
+
+## Author
+
+Built by [Amar Harolikar](https://www.linkedin.com/in/amarharolikar)
+
+Explore open source AI tools, MCPs and APIs for analytics, dashboards & automation at [tigzig.com](https://www.tigzig.com)
