@@ -1,0 +1,64 @@
+# Tigzig V2 unified MCP catalog - Phase 1
+# ============================================================================
+# This file is the source of truth for V2 category routing. The router reads
+# it at startup, derives:
+#   - The categories list baked into the MCP server "instructions" / description
+#   - The SQL filter to translate (category -> set of indicators) for each
+#     list_indicators_in_category call
+#   - The set of valid indicator IDs for get_series validation
+#
+# Adding a new category in Phase 1: add an entry below with:
+#   - id (slug, snake_case)
+#   - one_liner (short description that goes into the MCP preamble)
+#   - backend ('time_series' for macro_indicators-style, 'market_prices' for
+#     stock_prices-style; row-level domains come in Phase 2)
+#   - sql_filter (raw WHERE clause; assumes alias m for macro_indicators
+#     and c for indicator_config when backend is time_series)
+#
+# Phase 2 (NOT in this file yet) adds row-level domains - Bank NDFI, MF NAV,
+# Vigil corporate signals - which need a different shape: list_tables_in_
+# category + get_table_rows. Different YAML schema.
+
+version: 1
+generated_for: "phase 1 - wrap existing Tremor data with category-first navigation"
+
+categories:
+  - id: us_macro
+    one_liner: "US macro: FRED + Michigan + UMCSENT. Monetary, labor, inflation, GDP, consumer sentiment, housing, financial conditions."
+    backend: time_series
+    sql_filter: "m.country = 'US' AND m.category IN ('monetary','labor','inflation','gdp','consumer','housing','financial','real_sector')"
+
+  - id: us_credit
+    one_liner: "US credit stress: delinquency + charge-offs from FRED + FFIEC, NCUA credit-union aggregates, NY Fed Household Debt, FDIC bank aggregates."
+    backend: time_series
+    sql_filter: "m.country = 'US' AND (m.category = 'delinquency' OR LOWER(m.indicator) LIKE 'us_bank_%' OR LOWER(m.indicator) LIKE 'us_cu_%' OR LOWER(m.indicator) LIKE 'nyfed_%')"
+
+  - id: us_valuation
+    one_liner: "US equity-market valuation: Shiller CAPE, Buffett indicator (market cap / GDP), nominal GDP, US Treasury bond yields."
+    backend: time_series
+    sql_filter: "m.country = 'US' AND (m.category = 'valuation' OR m.category = 'sovereign_bonds')"
+
+  - id: us_insurance
+    one_liner: "US insurance industry: Fed Z.1 invested asset breakdown for Life and P&C insurers (general account, separate account, by asset class)."
+    backend: time_series
+    sql_filter: "m.country = 'US' AND LOWER(m.indicator) LIKE 'us_insurance_%'"
+
+  - id: india_macro
+    one_liner: "India macro + credit: RBI WSS (rates, FX reserves, money supply), MoSPI (IIP, CPI, WPI, GDP, GFCF), NSE Nifty 50 PE/PB/DivYield."
+    backend: time_series
+    sql_filter: "m.country = 'IN'"
+
+  - id: global_macro
+    one_liner: "Global macro: OECD Business Confidence Indicator (37 countries), European sovereign bond yields (Bund, Gilt, ECB AAA + all-issuer)."
+    backend: time_series
+    sql_filter: "m.category = 'pmi' OR (m.category = 'sovereign_bonds' AND m.country != 'US')"
+
+  - id: markets
+    one_liner: "Daily market prices (Yahoo Finance): 16 symbols. Equity indices (SPX, Nifty, Nikkei, Hang Seng, DAX, Shanghai), bond yields (US 10Y), currencies (DXY, USD/INR, USD/JPY), commodities (Gold, Silver, Copper, WTI, Brent, Natural Gas)."
+    backend: market_prices
+    sql_filter: null  # stock_prices is small and self-contained; no filter needed
+
+  - id: currencies
+    one_liner: "Daily FX rates (FRED DEX* series): USDINR, USDJPY, USDKRW, USDTWD. Designed for INR-vs-EM-Asia peer cuts."
+    backend: time_series
+    sql_filter: "m.category = 'fx'"
