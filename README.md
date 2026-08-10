@@ -1,3 +1,5 @@
+⚠️ **This repo is archived and no longer maintained.** It stays up as reference code for the build guides. No updates, including security updates, so review before you use any of it anywhere serious. The live apps run on newer, hardened versions of this code.
+
 # Tigzig MCP v2 - Reference Code
 
 The wrapper code behind [api.tigzig.com/v2/](https://api.tigzig.com/v2/) - the Tigzig V2 MCP server that exposes ~330 macro / credit / valuation / insurance / India / global / markets / FX indicators across 8 categories to AI agents (Claude.ai connectors, Cursor, Continue, anything that speaks MCP).
